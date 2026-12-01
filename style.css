@@ -150,16 +150,30 @@ body:not(.liberado) main { display: none; }
 
 /* ============ WORKFLOW CHECKLIST ============ */
 
+/* ALTURA FIXA, e não min-height, de propósito.
+
+   Com min-height a grade crescia junto com o conteúdo e o `overflow-y: auto`
+   das duas colunas nunca entrava em ação: quem rolava era a JANELA. Clicar
+   num cliente lá embaixo da lista deixava a ficha dele renderizada no topo
+   da página, fora da tela, e era preciso subir a página inteira para ler.
+
+   Travando a altura em uma tela cheia (menos os 60px do topo, que é sticky),
+   cada coluna passa a rolar sozinha: a lista guarda a posição onde ela
+   estava e a ficha aparece já visível, sem ninguém rolar nada. */
 .workflow-container {
   display: grid;
   grid-template-columns: 280px 1fr;
   gap: 0;
-  min-height: calc(100vh - 60px);
+  height: calc(100vh - 60px);
 }
 
 .workflow-clientes {
   border-right: 1px solid var(--cinza-claro);
   overflow-y: auto;
+  /* Em grid o padrão é `min-height: auto`, que impede o item de encolher
+     abaixo do próprio conteúdo. Sem isto a coluna estoura a altura da grade
+     e o overflow acima não rola nada. */
+  min-height: 0;
 }
 
 .cabecalho-clientes {
@@ -457,6 +471,7 @@ body:not(.liberado) main { display: none; }
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  min-height: 0;   /* mesmo motivo da .workflow-clientes */
 }
 
 .cliente-info {
@@ -1616,6 +1631,9 @@ body:not(.liberado) main { display: none; }
 @media (max-width: 900px) {
   .workflow-container {
     grid-template-columns: 1fr;
+    /* Numa coluna só, e com o topo em `height: auto`, a conta de
+       100vh - 60px não vale mais. Volta a rolar a página. */
+    height: auto;
   }
 
   .workflow-clientes {

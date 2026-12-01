@@ -245,6 +245,10 @@ function selecionarCliente(cliente) {
   renderizarListaClientes();
   mostrarChecklist(cliente);
   mostrarClienteSelecionado(cliente);
+  /* A ficha do cliente novo comeca do inicio. Sem isto, trocar de cliente
+     mantinha a rolagem anterior, e quem estava no fim do checklist de um via
+     o meio do checklist do outro. */
+  $('workflowClienteSelecionado')?.closest('.workflow-checklist')?.scrollTo({ top: 0 });
 }
 
 function mostrarClienteSelecionado(cliente) {

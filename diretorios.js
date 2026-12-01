@@ -298,6 +298,10 @@ function ligarListaDir() {
     dirCliente = cliente;
     renderizarListaClientesDir();
     renderizarDiretorios();
+    /* A ficha do cliente novo comeca do inicio. Sem isto, trocar de cliente
+       mantinha a rolagem anterior, e quem estava no fim da rotina de um via
+       o meio da rotina do outro. */
+    $('dirConteudo')?.closest('.workflow-checklist')?.scrollTo({ top: 0 });
   });
 
   $('buscaClientesDir')?.addEventListener('input', e => {

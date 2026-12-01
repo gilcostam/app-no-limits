@@ -493,6 +493,10 @@ function ligarListaSite() {
     siteCliente = cliente;
     renderizarListaClientesSite();
     renderizarSite();
+    /* A ficha do cliente novo comeca do inicio. Sem isto, trocar de cliente
+       mantinha a rolagem anterior, e quem estava no fim da rotina de um via
+       o meio da rotina do outro. */
+    $('siteConteudo')?.closest('.workflow-checklist')?.scrollTo({ top: 0 });
   });
 
   $('buscaClientesSite')?.addEventListener('input', e => {
