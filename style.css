@@ -1992,6 +1992,77 @@ body:not(.liberado) main { display: none; }
   color: var(--cinza);
 }
 
+/* ----- os dois valores de cada divergência, na lista da carteira ----- */
+
+.nap-achados {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.nap-achado {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  background: #FFF;
+  border: 1px solid #F0D4D4;
+  border-left: 3px solid var(--vermelho, #C62828);
+  border-radius: 6px;
+}
+
+.nap-achado-campo {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--vermelho, #C62828);
+}
+
+.nap-achado-fonte {
+  display: none; /* já está em cada lado do par; fica aqui para leitor de tela */
+}
+
+.nap-achado-par {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* O valor cru, sem reescrever nada: é o que está gravado na ficha e no
+   site, e é esse texto que ela vai procurar e corrigir. Por isso a fonte
+   monoespaçada e o break-word, para CEP e endereço longo não cortarem. */
+.nap-achado-lado {
+  font-size: 13px;
+  line-height: 1.4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #222;
+  overflow-wrap: anywhere;
+}
+
+.nap-achado-lado em {
+  display: block;
+  font-family: inherit;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--cinza);
+  margin-bottom: 2px;
+}
+
+.nap-achado-nota {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #555;
+}
+
+@media (max-width: 700px) {
+  .nap-achado-par { grid-template-columns: 1fr; }
+}
+
 /* ----- a régua ----- */
 
 .nap-regua {

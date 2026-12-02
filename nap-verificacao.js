@@ -210,6 +210,37 @@ function napBotaoCarteira() {
     </button>`;
 }
 
+/* Os dois valores de cada divergência, direto na lista da carteira.
+
+   Antes aqui saía só "CEP, Endereço · em Site do cliente", que diz onde
+   olhar e não diz o que está errado. Para ver os valores era preciso abrir a
+   ficha do cliente, e quem não contratou diretórios locais não abre, porque
+   a lista ao lado filtra esse cliente. Ou seja: justamente nos clientes em
+   que a única divergência é Google contra site, o resumo não levava a lugar
+   nenhum.
+
+   O valor do Google vem primeiro porque ele é a régua. */
+function napAchadosDaCarteira(linha) {
+  const achados = Array.isArray(linha.achados) ? linha.achados : [];
+  /* Leitura antiga, gravada antes de o servidor mandar os valores. Some em
+     silêncio em vez de desenhar uma tabela vazia: a linha de cima já diz
+     quais campos divergem, e a rodada seguinte traz os valores. */
+  if (!achados.length) return '';
+
+  const itens = achados.map(a => `
+      <li class="nap-achado">
+        <span class="nap-achado-campo">${escapar(a.campo)}</span>
+        <span class="nap-achado-fonte">${escapar(a.fonte)}</span>
+        <span class="nap-achado-par">
+          <span class="nap-achado-lado"><em>Google</em> ${escapar(a.google || '(vazio)')}</span>
+          <span class="nap-achado-lado nap-achado-aqui"><em>${escapar(a.fonte)}</em> ${escapar(a.aqui || '(vazio)')}</span>
+        </span>
+        ${a.nota ? `<span class="nap-achado-nota">${escapar(a.nota)}</span>` : ''}
+      </li>`).join('');
+
+  return `<ul class="nap-achados">${itens}</ul>`;
+}
+
 function renderizarNapCarteira() {
   const caixa = $('dirNap');
   if (!caixa) return;
@@ -283,6 +314,7 @@ function renderizarNapCarteira() {
         </div>
         <div class="queda-acoes queda-acoes-grave">
           <p class="queda-veredito">${escapar(x.campos.join(', ') || 'campos não identificados')} · em ${escapar(x.fontes.join(', '))}</p>
+          ${napAchadosDaCarteira(x)}
           ${x.aviso ? `<p class="nap-aviso-linha">${escapar(x.aviso)}</p>` : ''}
           <p class="nap-quando">Conferido ${escapar(auditoriaQuando(x.quando))}${x.naoLidas ? ` · ${x.naoLidas} fonte(s) não lida(s)` : ''}</p>
           ${!abre ? `<p class="nap-quando">${cliente
