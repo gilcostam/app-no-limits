@@ -40,15 +40,15 @@
 
 const NAP_API = 'https://nolimits-reviews.vercel.app/api/nap';
 
-/* Vermelho é só para 'divergente'. 'incompleto' é a fonte dizendo MENOS que
-   o Google sem contradizê-lo (endereço sem o complemento, nome encurtado):
-   tem conserto e não manda ninguém para o lugar errado, então sai em
-   amarelo. Na primeira rodada real, sem essa distinção, metade da carteira
+/* Vermelho é só para 'divergente'. 'incompleto' é a fonte diferindo do
+   Google só no detalhe, sem contradizê-lo: o endereço sem o complemento, o
+   endereço com um ponto de referência a mais, o nome encurtado. Tem
+   conserto e não manda ninguém para o lugar errado, então sai em amarelo. Na primeira rodada real, sem essa distinção, metade da carteira
    saía vermelha, e vermelho que aparece sempre deixa de ser lido. */
 const NAP_ROTULO = {
   igual: 'igual',
   formatacao: 'só a escrita',
-  incompleto: 'diz menos',
+  incompleto: 'só o detalhe',
   divergente: 'divergente',
   ausente: 'não achei',
   nao_li: 'sem régua',
@@ -67,7 +67,7 @@ const NAP_CAMPOS_REGUA = [
 
 const Nap = {
   /* A carteira inteira, pela última leitura gravada de cada cliente. */
-  carteira: { estado: 'nao_carregado', clientes: [], total: 0, verificados: 0, semGoogle: 0, faltaram: 0, erro: '' },
+  carteira: { estado: 'nao_carregado', clientes: [], total: 0, verificados: 0, semGoogle: 0, faltaram: 0, pulados: 0, erro: '' },
 
   /* clienteId -> { estado, dados, diretorios, catalogo, erro }
      estado: 'nao_carregado' | 'carregando' | 'rodando' | 'ok' | 'nunca'
@@ -126,6 +126,7 @@ const Nap = {
       c.verificados = corpo.verificados || 0;
       c.semGoogle = corpo.semGoogle || 0;
       c.faltaram = corpo.faltaram || 0;
+      c.pulados = corpo.pulados || 0;
       c.erro = '';
       c.estado = corpo.aindaNaoVerificado ? 'nunca' : 'ok';
       if (corpo.catalogo) this.catalogo = corpo.catalogo;
@@ -245,9 +246,10 @@ function renderizarNapCarteira() {
   const dizMenos = c.clientes.reduce((s, x) => s + (x.incompletos || 0), 0);
   const rodape = [
     `${semDiv.length} de ${c.verificados} conferidos sem divergência`,
-    dizMenos ? `${dizMenos} campo(s) em que a fonte diz menos que o Google` : '',
+    dizMenos ? `${dizMenos} campo(s) diferindo só no detalhe` : '',
     naoLidas ? `${naoLidas} fonte(s) que não deu para ler` : '',
     c.semGoogle ? `${c.semGoogle} perfil(is) sem Google conectado, fora da conferência` : '',
+    c.pulados ? `${c.pulados} já conferidos nas últimas 12 horas, mantidos` : '',
     c.faltaram ? `${c.faltaram} ficaram para a próxima rodada: clique de novo` : '',
   ].filter(Boolean).join(' · ');
 
@@ -259,14 +261,23 @@ function renderizarNapCarteira() {
     return;
   }
 
+  /* Quem contratou diretórios locais, que é quem aparece na lista ao lado.
+     A verificação roda para a carteira inteira, porque NAP divergente entre
+     o Google e o site é problema de qualquer cliente, tenha ele contratado
+     diretórios ou não, e esconder isso seria esconder um achado de verdade.
+     Mas a linha de quem não contratou NÃO abre a ficha: a lista ao lado
+     filtra esse cliente, e o clique terminaria num painel em branco. */
+  const contratantes = typeof Servicos === 'object' ? Servicos.comServico('dir') : [];
+
   const linhas = comDiv.map(x => {
     const clienteId = typeof quedaClientePorPerfil === 'function' ? quedaClientePorPerfil(x.businessId) : null;
     const cliente = clienteId && clientes ? clientes.find(k => k.id === clienteId) : null;
+    const abre = !!cliente && contratantes.some(k => k.id === cliente.id);
     const nome = cliente ? cliente.nome : x.nome;
-    const attr = cliente ? ` data-cliente-id="${escapar(cliente.id)}"` : '';
+    const attr = abre ? ` data-cliente-id="${escapar(cliente.id)}"` : '';
     return `
       <div class="queda-item">
-        <div class="queda-linha nap-linha${cliente ? ' nap-linha-abre' : ''}"${attr}>
+        <div class="queda-linha nap-linha${abre ? ' nap-linha-abre' : ''}"${attr}>
           <span class="queda-nome">${escapar(nome)}</span>
           <span class="queda-perda">${x.divergencias} divergência${x.divergencias > 1 ? 's' : ''}</span>
         </div>
@@ -274,6 +285,9 @@ function renderizarNapCarteira() {
           <p class="queda-veredito">${escapar(x.campos.join(', ') || 'campos não identificados')} · em ${escapar(x.fontes.join(', '))}</p>
           ${x.aviso ? `<p class="nap-aviso-linha">${escapar(x.aviso)}</p>` : ''}
           <p class="nap-quando">Conferido ${escapar(auditoriaQuando(x.quando))}${x.naoLidas ? ` · ${x.naoLidas} fonte(s) não lida(s)` : ''}</p>
+          ${!abre ? `<p class="nap-quando">${cliente
+              ? 'Este cliente não tem diretórios locais contratados, então ele não aparece na lista ao lado. A divergência aqui é entre a ficha do Google e o site.'
+              : 'Perfil sem cliente correspondente no app de gestão. O vínculo fica em relatorio-gmb.js.'}</p>` : ''}
         </div>
       </div>`;
   }).join('');
@@ -379,7 +393,7 @@ function napMontarBloco(clienteId) {
   else contador.classList.add('nap-contador-grave');
 
   const partes = [`Conferido ${auditoriaQuando(d.quando)}`];
-  if (d.incompletos) partes.push(`${d.incompletos} fonte(s) dizendo menos que o Google`);
+  if (d.incompletos) partes.push(`${d.incompletos} campo(s) diferindo só no detalhe`);
   if (d.formatacoes) partes.push(`${d.formatacoes} diferença(s) só de escrita`);
   if (d.naoLidas) partes.push(`${d.naoLidas} fonte(s) que não deu para ler`);
   nota.textContent = partes.join(' · ') + '. A régua é a ficha do Google.';
@@ -470,8 +484,8 @@ function napMontarFonte(f) {
   const divergentes = comparacoes.filter(c => c.veredito === 'divergente');
   const dizMenos = comparacoes.filter(c => c.veredito === 'incompleto');
   /* O que vai virar etiqueta é o que NÃO foi aberto acima. Sem esta
-     subtração o campo "diz menos" aparecia duas vezes na mesma ficha, uma
-     aberto e outra na fileira de etiquetas. */
+     subtração o campo "só o detalhe" aparecia duas vezes na mesma ficha,
+     uma aberto e outra na fileira de etiquetas. */
   const resto = comparacoes.filter(c => c.veredito !== 'divergente' && c.veredito !== 'incompleto');
 
   if (divergentes.length) {
@@ -482,7 +496,7 @@ function napMontarFonte(f) {
     if (dizMenos.length) {
       caixa.classList.add('nap-fonte-parcial');
       selo.classList.add('nap-selo-parcial');
-      selo.textContent = `${dizMenos.length} diz menos`;
+      selo.textContent = `${dizMenos.length} no detalhe`;
     } else {
       caixa.classList.add('nap-fonte-ok');
       selo.classList.add('nap-selo-ok');
@@ -492,8 +506,9 @@ function napMontarFonte(f) {
 
   divergentes.forEach(c => caixa.appendChild(napMontarComparacao(c, true)));
 
-  /* 'diz menos' abre também, logo depois das divergências: a ação dele é
-     específica ("falta o complemento Galpão A") e não cabe numa etiqueta. */
+  /* 'só o detalhe' abre também, logo depois das divergências: a ação dele
+     é específica ("falta o complemento Galpão A") e não cabe numa
+     etiqueta. */
   dizMenos.forEach(c => caixa.appendChild(napMontarComparacao(c, false)));
 
   /* O que confere vira uma linha só. Trinta linhas verdes empurrariam as
