@@ -626,15 +626,27 @@ function napMontarEditor(clienteId) {
   const caixa = document.createElement('div');
   caixa.className = 'nap-editor';
 
+  /* Marcados no checklist e os que já têm endereço gravado vêm primeiro: é
+     onde ela vai digitar. O resto do catálogo vem depois, atrás de um
+     "mostrar os outros".
+
+     Antes o editor mostrava SÓ os marcados, e isso era uma porta trancada:
+     para colar um endereço era preciso antes achar e marcar o checkbox lá
+     embaixo. O endereço é a informação que faz a conferência acontecer, então
+     ele não pode depender de outro passo. Marcar continua servindo para
+     ordenar e para a auditoria, mas não trava mais nada. */
   const cadastrados = typeof dirLer === 'function' ? dirLer(clienteId, false) : {};
-  const ids = Object.keys(catalogo).filter(id => cadastrados[id] === true || salvos.some(s => s.id === id));
+  const todos = Object.keys(catalogo);
+  const primeiro = todos.filter(id => cadastrados[id] === true || salvos.some(s => s.id === id));
+  const resto = todos.filter(id => !primeiro.includes(id));
+  const ids = e.mostrarTodos ? [...primeiro, ...resto] : primeiro;
 
   const abrir = document.createElement('button');
   abrir.type = 'button';
   abrir.className = 'nap-editor-abrir';
   abrir.textContent = e.editando
     ? 'Fechar os endereços dos perfis'
-    : `Endereços dos perfis (${salvos.length} de ${ids.length} cadastrado${ids.length === 1 ? '' : 's'})`;
+    : `Endereços dos perfis (${salvos.length} cadastrado${salvos.length === 1 ? '' : 's'})`;
   abrir.addEventListener('click', () => {
     Nap.porCliente[clienteId] = { ...e, editando: !e.editando };
     renderizarDiretorios();
@@ -642,10 +654,10 @@ function napMontarEditor(clienteId) {
   caixa.appendChild(abrir);
 
   if (!e.editando) {
-    if (ids.length === 0) {
+    if (salvos.length === 0) {
       const p = document.createElement('p');
       p.className = 'bloco-nota';
-      p.textContent = 'Marque abaixo em quais diretórios o cliente tem perfil, e depois cole aqui o endereço de cada um para a conferência passar a ser automática.';
+      p.textContent = 'Cole aqui o endereço da ficha do cliente em cada diretório. A conferência passa a comparar a ficha do Google com cada um deles.';
       caixa.appendChild(p);
     }
     return caixa;
@@ -655,7 +667,7 @@ function napMontarEditor(clienteId) {
   form.className = 'nap-editor-form';
 
   if (ids.length === 0) {
-    form.innerHTML = '<p class="bloco-nota">Nenhum diretório marcado no cadastro deste cliente. Marque abaixo primeiro.</p>';
+    form.innerHTML = '<p class="bloco-nota">Nenhum diretório marcado neste cliente. Abra "mostrar o catálogo inteiro" abaixo e cole o endereço onde ele tiver ficha.</p>';
   } else {
     form.innerHTML = ids.map(id => {
       const atual = salvos.find(s => s.id === id);
@@ -670,6 +682,29 @@ function napMontarEditor(clienteId) {
   }
   caixa.appendChild(form);
 
+  /* O catálogo inteiro fica atrás de um clique: dezessete campos abertos de
+     uma vez escondem os que importam. */
+  if (resto.length) {
+    const mais = document.createElement('button');
+    mais.type = 'button';
+    mais.className = 'nap-editor-mais';
+    mais.textContent = e.mostrarTodos
+      ? 'Mostrar só os diretórios deste cliente'
+      : `Mostrar o catálogo inteiro (${resto.length} diretório${resto.length === 1 ? '' : 's'} a mais)`;
+    mais.addEventListener('click', () => {
+      /* Antes de trocar a visão, guarda o que já foi digitado e ainda não foi
+         gravado: redesenhar sem isso apagaria o endereço na cara dela. */
+      const digitado = [...form.querySelectorAll('.nap-editor-url')]
+        .map(i => ({ id: i.dataset.dirId, url: i.value.trim() }))
+        .filter(x => x.url);
+      const juntos = [...digitado];
+      for (const s of salvos) if (!juntos.some(x => x.id === s.id)) juntos.push(s);
+      Nap.porCliente[clienteId] = { ...e, diretorios: juntos, mostrarTodos: !e.mostrarTodos };
+      renderizarDiretorios();
+    });
+    caixa.appendChild(mais);
+  }
+
   if (e.erroSalvar) {
     const p = document.createElement('p');
     p.className = 'bloco-nota nap-erro';
@@ -681,7 +716,7 @@ function napMontarEditor(clienteId) {
   salvar.type = 'button';
   salvar.className = 'auditoria-botao nap-botao';
   salvar.textContent = e.salvando ? 'Gravando...' : 'Gravar e conferir';
-  salvar.disabled = !!e.salvando || ids.length === 0;
+  salvar.disabled = !!e.salvando;
   salvar.addEventListener('click', () => {
     const lista = [...form.querySelectorAll('.nap-editor-url')]
       .map(i => ({ id: i.dataset.dirId, url: i.value.trim() }))
@@ -692,7 +727,10 @@ function napMontarEditor(clienteId) {
 
   const nota = document.createElement('p');
   nota.className = 'bloco-nota';
-  nota.textContent = 'Cole o endereço da página do perfil do cliente em cada diretório, não a busca. Campo vazio tira o diretório da conferência.';
+  nota.textContent = 'Cole o endereço da ficha do cliente em cada diretório, não o da busca. '
+    + 'Confira que a ficha é mesmo dele antes de colar: existem dois Dr. Ivan Montenegro ginecologistas em Volta Redonda, '
+    + 'e o perfil do homônimo bate nome e CEP com a ficha do Google. '
+    + 'Campo vazio tira o diretório da conferência.';
   caixa.appendChild(nota);
 
   return caixa;
