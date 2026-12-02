@@ -1947,3 +1947,269 @@ body:not(.liberado) main { display: none; }
   .imp-meta { display: none; }
   .imp-marcar { margin-left: 0; }
 }
+
+/* ---------- verificação de NAP ----------
+
+   O vermelho é reservado para valor diferente. Diferença só de escrita
+   ("Rua" contra "R.") sai em cinza, porque ela precisa aparecer (a
+   auditoria pede caractere por caractere) e não precisa competir por
+   atenção com o telefone errado. Fonte que não deu para ler sai em
+   amarelo, nunca em vermelho: falha nossa de leitura não é afirmação
+   sobre a ficha do cliente. */
+
+.nap-bloco { margin-bottom: 32px; }
+
+.nap-contador-grave {
+  color: #A3341F !important;
+  background: #FBE7E2 !important;
+}
+
+.nap-botao { margin: 4px 0 14px; }
+
+.nap-erro { color: #A3341F; }
+
+.nap-aviso {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  background: #FDF3DF;
+  border: 1px solid #F0DCA8;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #5C5346;
+}
+
+.nap-aviso-linha {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #8A5A00;
+}
+
+.nap-quando {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--cinza);
+}
+
+/* ----- a régua ----- */
+
+.nap-regua {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: var(--branco);
+  border: 1px solid var(--cinza-claro);
+  border-radius: 8px;
+}
+
+.nap-regua-titulo {
+  font-size: 11px;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--cinza);
+  margin-bottom: 8px;
+}
+
+.nap-regua-linha {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 10px;
+  padding: 3px 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.nap-regua-rotulo { color: var(--cinza); }
+.nap-regua-valor { color: var(--preto); word-break: break-word; }
+
+.nap-regua-nota {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--cinza);
+  line-height: 1.45;
+}
+
+/* ----- uma fonte ----- */
+
+.nap-fonte {
+  margin-bottom: 10px;
+  padding: 11px 13px;
+  background: var(--branco);
+  border: 1px solid var(--cinza-claro);
+  border-left: 3px solid var(--cinza-claro);
+  border-radius: 6px;
+}
+
+.nap-fonte-grave   { border-left-color: #A3341F; background: #FEF8F6; }
+.nap-fonte-parcial { border-left-color: #D9A33A; }
+.nap-fonte-ok      { border-left-color: #1B7F3B; }
+.nap-fonte-cega    { border-left-color: #D9B44A; background: #FDFaF2; }
+
+.nap-fonte-cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.nap-fonte-titulo { min-width: 0; }
+.nap-fonte-titulo strong { font-size: 13.5px; }
+
+.nap-fonte-url {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--cinza);
+  word-break: break-all;
+}
+
+.nap-fonte-selo {
+  flex: 0 0 auto;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  color: #5C5346;
+  background: #F0EDE7;
+  white-space: nowrap;
+}
+.nap-selo-grave   { color: #A3341F; background: #FBE7E2; }
+.nap-selo-parcial { color: #8A5A00; background: #FDF3DF; }
+.nap-selo-ok      { color: #1B7F3B; background: #E8F5EC; }
+
+.nap-fonte-erro {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #5C5346;
+}
+
+/* ----- uma divergência ----- */
+
+.nap-comparacao {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cinza-claro);
+}
+
+.nap-comparacao-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nap-campo {
+  font-size: 12px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--preto);
+}
+
+.nap-veredito {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 10px;
+}
+
+.nap-v-divergente { color: #A3341F; background: #FBE7E2; }
+.nap-v-incompleto { color: #8A5A00; background: #FDF3DF; }
+.nap-v-ausente    { color: #8A5A00; background: #FDF3DF; }
+.nap-v-igual      { color: #1B7F3B; background: #E8F5EC; }
+.nap-v-formatacao { color: #5C5346; background: #F0EDE7; }
+.nap-v-nao_li     { color: var(--cinza); background: #F0F0F0; }
+
+.nap-valores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 6px;
+}
+
+.nap-valor {
+  font-size: 13px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.nap-valor em {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--cinza);
+}
+
+.nap-valor-errado { color: #A3341F; }
+
+.nap-nota {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #5C5346;
+}
+
+/* O que confere vira uma linha de etiquetas. Trinta linhas verdes
+   empurrariam as vermelhas para fora da tela. */
+.nap-compacto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.nap-compacto-item {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  cursor: help;
+}
+
+/* ----- endereços dos perfis ----- */
+
+.nap-editor {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--cinza-claro);
+}
+
+.nap-editor-abrir {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  color: var(--vermelho);
+  cursor: pointer;
+  text-align: left;
+}
+.nap-editor-abrir:hover { text-decoration: underline; }
+
+.nap-editor-form { margin: 10px 0 4px; }
+
+.nap-editor-linha {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.nap-editor-rotulo { font-size: 13px; color: var(--preto); }
+
+.nap-editor-url {
+  width: 100%;
+  padding: 6px 9px;
+  font-size: 12.5px;
+  border: 1px solid var(--cinza-claro);
+  border-radius: 5px;
+  background: var(--branco);
+  color: var(--preto);
+}
+.nap-editor-url:focus { outline: 2px solid var(--vermelho); outline-offset: -1px; }
+
+/* A linha de cliente da carteira abre a ficha dele, como no bloco de
+   perfis da aba do Google. */
+.nap-linha-abre { cursor: pointer; }
+.nap-linha-abre:hover .queda-nome { color: var(--vermelho); }
+
+@media (max-width: 700px) {
+  .nap-regua-linha { grid-template-columns: 1fr; gap: 0; }
+  .nap-editor-linha { grid-template-columns: 1fr; }
+}

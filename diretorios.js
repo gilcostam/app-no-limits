@@ -205,6 +205,16 @@ function renderizarDiretorios() {
   const auditoria = dirLer(dirCliente.id, true);
   container.innerHTML = '';
 
+  /* ----- a verificação automática antes de tudo -----
+
+     O primeiro item da auditoria abaixo é "NAP idêntico em todos os
+     perfis", e é o único da lista que o robô consegue conferir sozinho.
+     Deixá-lo embaixo faria a pessoa ler dez itens para só então descobrir
+     que o telefone do cliente está errado em três lugares. */
+  if (typeof napMontarBloco === 'function') {
+    container.appendChild(napMontarBloco(dirCliente.id));
+  }
+
   /* ----- auditoria primeiro, porque é o que importa ----- */
   const feitasAud = DIR_AUDITORIA.filter(a => auditoria[a.id] === true).length;
   const blocoAud = document.createElement('div');
@@ -298,6 +308,10 @@ function ligarListaDir() {
     dirCliente = cliente;
     renderizarListaClientesDir();
     renderizarDiretorios();
+    /* A leitura salva deste cliente, que responde em milissegundos. A
+       rodada nova só sai no botão: ler oito diretórios a cada troca de
+       cliente seria rede gasta para receber a mesma resposta. */
+    if (typeof Nap === 'object') Nap.carregarCliente(cliente.id);
     /* A ficha do cliente novo comeca do inicio. Sem isto, trocar de cliente
        mantinha a rolagem anterior, e quem estava no fim da rotina de um via
        o meio da rotina do outro. */
@@ -314,6 +328,14 @@ function iniciarDiretorios() {
   ligarListaDir();
   renderizarListaClientesDir();
   renderizarDiretorios();
+
+  /* Busca a verificação de NAP depois de desenhar a tela, não antes:
+     mesma regra dos blocos da aba do Google. É uma chamada de rede a
+     outro app, e a lista de diretórios funciona sem ela. */
+  if (typeof Nap === 'object') {
+    napLigarCarteira();
+    Nap.carregarCarteira();
+  }
 }
 
 console.log('✓ diretorios.js carregado');

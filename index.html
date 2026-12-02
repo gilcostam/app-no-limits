@@ -157,6 +157,12 @@
 <!-- ============ DIRETÓRIOS LOCAIS ============ -->
 <section id="painel-dir" class="painel">
 
+  <!-- Clientes com divergência de NAP. Fica acima e fora das duas colunas
+       pelo mesmo motivo dos blocos da aba do Google: não é de um cliente, é
+       da carteira inteira, e o trabalho dele é justamente dizer qual cliente
+       abrir. Dentro da coluna só apareceria depois de escolher um. -->
+  <div id="dirNap"></div>
+
   <div class="workflow-container">
     <div class="workflow-clientes">
       <div class="cabecalho-clientes">
@@ -252,6 +258,7 @@
 <script src="gmb-rotina.js"></script>
 <script src="queda-gmb.js"></script>
 <script src="diretorios.js"></script>
+<script src="nap-verificacao.js"></script>
 <script src="posts-auditoria.js"></script>
 <script src="perfil-fatores.js"></script>
 <script src="site-auditoria.js"></script>
