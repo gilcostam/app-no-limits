@@ -2264,6 +2264,24 @@ body:not(.liberado) main { display: none; }
 
 .nap-editor-rotulo { font-size: 13px; color: var(--preto); }
 
+/* O aviso de leitura ocupa a segunda coluna, embaixo do campo, para a
+   linha não esticar quando o aviso é longo. */
+.nap-leitura {
+  grid-column: 2;
+  font-size: 11.5px;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+.nap-leitura-exige_login,
+.nap-leitura-bloqueia { color: #8A5A00; }
+
+.nap-leitura-le { color: #1B6B3A; }
+
+@media (max-width: 700px) {
+  .nap-leitura { grid-column: 1; }
+}
+
 .nap-editor-url {
   width: 100%;
   padding: 6px 9px;

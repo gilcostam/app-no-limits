@@ -76,6 +76,10 @@ const Nap = {
 
   catalogo: {},
 
+  /* id do diretório -> o que o robô consegue ler lá. Medido pelo servidor,
+     não chutado aqui. Ver LEITURA_NAP em src/lib/nap-coleta.ts. */
+  leitura: {},
+
   estadoDe(clienteId) {
     return this.porCliente[clienteId] || { estado: 'nao_carregado' };
   },
@@ -130,6 +134,7 @@ const Nap = {
       c.erro = '';
       c.estado = corpo.aindaNaoVerificado ? 'nunca' : 'ok';
       if (corpo.catalogo) this.catalogo = corpo.catalogo;
+      if (corpo.leitura) this.leitura = corpo.leitura;
     } catch (e) {
       c.erro = e.message || 'Falha ao verificar o NAP.';
       /* Resultado que já estava na tela não é jogado fora por causa de uma
@@ -161,6 +166,7 @@ const Nap = {
     try {
       const corpo = await this.pedir(`?businessId=${encodeURIComponent(perfil)}${agora ? '&agora=1' : ''}`);
       if (corpo.catalogo) this.catalogo = corpo.catalogo;
+      if (corpo.leitura) this.leitura = corpo.leitura;
       this.porCliente[clienteId] = corpo.aindaNaoVerificado
         ? { estado: 'nunca', diretorios: corpo.diretorios || [] }
         : { estado: 'ok', dados: corpo, diretorios: corpo.diretorios || [] };
@@ -588,6 +594,30 @@ function napMontarComparacao(c, destacar) {
    endereço dele.
    ============================================================ */
 
+/* O aviso de leitura ao lado do campo.
+
+   Sem isso, o caminho natural era: ela marca Instagram no cadastro, cola o
+   endereço (que 21 dos 30 sites de cliente já linkam, então é o que ela tem
+   à mão), e recebe "não consegui ler". Repetido em 21 clientes, o painel
+   passa a impressão de estar quebrado, quando o que acontece é que o
+   Instagram não entrega NAP para robô nenhum sem login.
+
+   O aviso não trava o campo. Cadastrar o endereço continua valendo: se a
+   leitura mudar, o cadastro já está feito e a rodada seguinte aproveita. */
+const NAP_AVISO_LEITURA = {
+  exige_login: 'O robô não consegue ler: a página só monta depois do login. Pode cadastrar, mas a conferência vai sair como "não consegui ler" até isso mudar.',
+  bloqueia: 'Este site recusa o robô na porta (403). Pode cadastrar, mas hoje a conferência não lê.',
+  le: 'O robô lê esta ficha.',
+};
+
+function napAvisoDeLeitura(id) {
+  const v = (Nap.leitura || {})[id];
+  /* Diretório que eu não testei não ganha aviso nenhum. Inventar "deve
+     funcionar" aqui seria afirmar o que não medi. */
+  if (!v || !NAP_AVISO_LEITURA[v]) return '';
+  return `<span class="nap-leitura nap-leitura-${escapar(v)}">${escapar(NAP_AVISO_LEITURA[v])}</span>`;
+}
+
 function napMontarEditor(clienteId) {
   const e = Nap.estadoDe(clienteId);
   const salvos = Array.isArray(e.diretorios) ? e.diretorios : [];
@@ -634,6 +664,7 @@ function napMontarEditor(clienteId) {
           <span class="nap-editor-rotulo">${escapar(catalogo[id] || id)}</span>
           <input type="url" class="nap-editor-url" data-dir-id="${escapar(id)}"
                  placeholder="https://..." value="${escapar(atual ? atual.url : '')}">
+          ${napAvisoDeLeitura(id)}
         </label>`;
     }).join('');
   }
